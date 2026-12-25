@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070a1c">
+  <meta name="description" content="RING OUT! is a fast online party game with five mini games: Ring Out, Crown Rush, Hot Zone, Meteor Dodge, and Hot Bomb. Play with friends or players worldwide.">
+  <title>RING OUT! — 5 Mini Games, One Online Arena</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/bungee-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/fonts/fonts.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+
+  <!-- ============ MAIN MENU ============ -->
+  <main id="menu" class="menu">
+    <div class="menu-top">
+      <label class="lang-picker" for="langSelect">
+        <svg class="lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg>
+        <select id="langSelect" aria-label="Language" title="Language" data-i18n-attr="aria-label:menu.language;title:menu.language"></select>
+        <svg class="lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </label>
+    </div>
+    <div class="menu-shell">
+      <section class="hero">
+        <div class="logo-lockup" aria-label="Ring Out!">
+          <div class="logo-word"><span class="logo-ring">RING</span><span class="logo-out">OUT!</span></div>
+          <div class="logo-badge" data-i18n="menu.badge">ONLINE SUMO BRAWL</div>
+        </div>
+        <p class="tagline" data-i18n="menu.tagline">Dash. Bump. Be the last blob standing.</p>
+        <ol class="steps">
+          <li>
+            <span class="step-icon move">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20"/><path d="m9 5 3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>
+            </span>
+            <div><b data-i18n="menu.stepMove">Move</b><small data-i18n="menu.stepMoveSub">WASD, arrows, or the joystick</small></div>
+          </li>
+          <li>
+            <span class="step-icon dash">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2 4 13.5h6L9 22l10.5-12.5h-6.2L13.5 2Z"/></svg>
+            </span>
+            <div><b data-i18n="menu.stepDash">Dash</b><small data-i18n="menu.stepDashSub">Space, click, or the DASH button</small></div>
+          </li>
+          <li>
+            <span class="step-icon win">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8.2 8.2 12 12 5l3.8 7L21 8.2 19 19H5L3 8.2Z"/></svg>
+            </span>
+            <div><b data-i18n="menu.stepWin">Knock 'em out</b><small data-i18n="menu.stepWinSub">Bump rivals off the shrinking ring</small></div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="play-card">
+        <div class="field-label" data-i18n="menu.fighter">YOUR FIGHTER</div>
+        <div class="identity-row">
+          <div class="avatar-preview blob-avatar" id="avatarPreview" style="--c:#FF5D73" aria-hidden="true">
+            <i class="eye left"></i><i class="eye right"></i>
+          </div>
+          <input id="nameInput" type="text" maxlength="14" autocomplete="nickname" spellcheck="false" placeholder="Enter a name" aria-label="Your fighter name" data-i18n-attr="placeholder:menu.namePlaceholder;aria-label:menu.nameAria">
+        </div>
+        <div class="swatches" id="swatches" role="radiogroup" aria-label="Fighter color" data-i18n-attr="aria-label:menu.colorAria"></div>
+
+        <div class="game-pick-head">
+          <span class="field-label" data-i18n="menu.gameLabel">CHOOSE A MINI GAME</span>
+        </div>
+        <div id="gamePicker" class="game-picker" role="radiogroup" aria-label="Mini game" data-i18n-attr="aria-label:menu.gameLabel"></div>
+        <p id="gameRule" class="game-rule"></p>
+
+        <button id="quickBtn" class="btn btn-primary quick-btn" type="button">
+          <span class="quick-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12 8 5.2Z" fill="currentColor"/></svg>
+          </span>
+          <span class="quick-text">
+            <span class="quick-title" data-i18n="menu.quickTitle">QUICK PLAY</span>
+            <small data-i18n="menu.quickSub">Jump in with players and bots</small>
+          </span>
+          <svg class="quick-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </button>
+
+        <div class="or-divider"><span data-i18n="menu.orFriends">or play with friends</span></div>
+
+        <div class="friends-row">
+          <button id="createBtn" class="btn btn-secondary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span data-i18n="menu.createRoom">CREATE ROOM</span>
+          </button>
+          <form id="joinForm" class="join-form" autocomplete="off">
+            <input id="codeInput" type="text" maxlength="4" placeholder="CODE" aria-label="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" data-i18n-attr="placeholder:menu.codePlaceholder;aria-label:menu.codeAria">
+            <button class="btn btn-ghost join-btn" type="submit" data-i18n="menu.join">JOIN</button>
+          </form>
+        </div>
+        <p id="inviteHint" class="invite-hint hidden"></p>
+        <p id="menuError" class="form-error" role="alert"></p>
+      </section>
+    </div>
+    <footer class="menu-foot" data-i18n="menu.footer">Python-powered real-time multiplayer · No download · Up to 8 fighters</footer>
+  </main>
+
+  <!-- ============ GAME HUD ============ -->
+  <div id="hud" class="hud hidden">
+    <header class="hud-top">
+      <div class="hud-left">
+        <div class="mini-logo" aria-hidden="true">RING<span>OUT!</span></div>
+        <button id="roomChip" class="room-chip" type="button" title="Copy room code" aria-label="Copy room code" data-i18n-attr="title:hud.copyCode;aria-label:hud.copyCode">
+          <small data-i18n="hud.room">ROOM</small><span id="roomCode">ABCD</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+        </button>
+      </div>
+
+      <div class="round-pill" id="roundPill">
+        <div class="round-main">
+          <span id="roundLabel">ROUND 1</span>
+          <span class="sep"></span>
+          <span id="goalLabel"><span id="goalText">FIRST TO 3</span><svg class="inline-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.2 8.2 12 12 5l3.8 7L21 8.2 19 19H5L3 8.2Z"/></svg></span>
+        </div>
+        <div class="ring-status" id="ringStatus">
+          <span class="status-dot"></span><span id="ringStatusText">Ring shrinks in 7s</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="hudSoundBtn" class="icon-btn" type="button" aria-label="Mute sound" title="Mute sound" data-i18n-attr="aria-label:sound.mute;title:sound.mute">
+          <svg class="sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4H4Z" fill="currentColor" stroke="none"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.6a8 8 0 0 1 0 10.8"/></svg>
+          <svg class="sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4H4Z" fill="currentColor" stroke="none"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
+        </button>
+        <button id="inviteBtn" class="icon-btn" type="button" aria-label="Copy invite link" title="Copy invite link" data-i18n-attr="aria-label:hud.copyInvite;title:hud.copyInvite">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.7 7.4-4.4M8.3 13.3l7.4 4.4"/></svg>
+        </button>
+        <button id="leaveBtn" class="icon-btn danger" type="button" aria-label="Leave game" title="Leave game" data-i18n-attr="aria-label:hud.leave;title:hud.leave">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M9 12h11m-4-4 4 4-4 4"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="mobileStrip" class="mobile-strip" aria-hidden="true"></div>
+    <aside id="scoreboard" class="scoreboard" aria-label="Scoreboard" data-i18n-attr="aria-label:hud.scoreboardAria"></aside>
+
+    <div id="dashHint" class="dash-hint">
+      <span class="keycap" data-i18n="hud.space">SPACE</span>
+      <span class="dash-hint-label" data-i18n="hud.dash">DASH</span>
+      <span class="dash-bar"><i id="dashBarFill"></i></span>
+    </div>
+
+    <div id="spectatePill" class="spectate-pill hidden">KNOCKED OUT · SPECTATING</div>
+  </div>
+
+  <!-- ============ PRIVATE LOBBY ============ -->
+  <div id="lobby" class="overlay hidden">
+    <section class="lobby-card glass">
+      <button id="lobbyLeaveBtn" class="icon-btn lobby-leave" type="button" aria-label="Leave room" title="Leave room" data-i18n-attr="aria-label:lobby.leave;title:lobby.leave">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M9 12h11m-4-4 4 4-4 4"/></svg>
+      </button>
+      <div class="lobby-head">
+        <div>
+          <div class="eyebrow" data-i18n="lobby.eyebrow">PRIVATE ROOM</div>
+          <h2 data-i18n="lobby.title">Gather your squad</h2>
+        </div>
+        <div class="lobby-count" id="lobbyMeta"></div>
+      </div>
+
+      <div class="code-display">
+        <div class="code-main">
+          <small data-i18n="lobby.roomCode">ROOM CODE</small>
+          <strong id="lobbyCode">ABCD</strong>
+        </div>
+        <div class="code-actions">
+          <button id="copyCodeBtn" class="btn btn-small btn-secondary" type="button" data-i18n="lobby.copyCode">COPY CODE</button>
+          <button id="copyLinkBtn" class="btn btn-small btn-ghost" type="button" data-i18n="lobby.copyLink">COPY INVITE LINK</button>
+        </div>
+      </div>
+
+      <section class="lobby-game" aria-label="Mini game" data-i18n-attr="aria-label:lobby.gameLabel">
+        <div class="lobby-game-head">
+          <span class="field-label" data-i18n="lobby.gameLabel">MINI GAME</span>
+          <span id="lobbyGameHint" class="lobby-game-hint"></span>
+        </div>
+        <div id="lobbyGamePicker" class="game-picker lobby-game-picker" role="radiogroup" aria-label="Mini game" data-i18n-attr="aria-label:lobby.gameLabel"></div>
+        <p id="lobbyGameRule" class="lobby-game-rule"></p>
+      </section>
+
+      <div id="lobbyList" class="lobby-list"></div>
+
+      <div id="lobbyActions" class="lobby-actions">
+        <button id="addBotBtn" class="btn btn-ghost host-only" type="button" data-i18n="lobby.addBot">+ ADD BOT</button>
+        <button id="removeBotBtn" class="btn btn-ghost host-only" type="button" data-i18n="lobby.removeBot">− REMOVE BOT</button>
+        <button id="startBtn" class="btn btn-primary btn-xl host-only" type="button" data-i18n="lobby.start">START MATCH</button>
+      </div>
+      <p id="lobbyHint" class="lobby-hint"></p>
+    </section>
+  </div>
+
+  <!-- ============ CENTER OVERLAY ============ -->
+  <div id="centerOverlay" class="overlay center-overlay hidden">
+    <div class="countdown-view hidden" id="countdownView">
+      <div class="eyebrow" id="countdownRound">ROUND 1</div>
+      <div class="countdown-number" id="countdownNumber">3</div>
+      <div class="countdown-sub" id="countdownSub" data-i18n="countdown.sub">Last blob standing wins the round</div>
+    </div>
+
+    <div class="result-card glass hidden" id="resultView">
+      <div class="result-crown" id="resultCrown" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3 8.2 8.2 12 12 5l3.8 7L21 8.2 19 19H5L3 8.2Z"/></svg>
+      </div>
+      <div class="result-kicker" id="resultKicker">ROUND 1</div>
+      <h2 class="result-title">
+        <strong id="resultName">NOVA</strong>
+        <small id="resultAction">takes the round!</small>
+      </h2>
+      <p class="result-sub" id="resultSub">Next round in 3…</p>
+      <div class="crown-dots" id="resultDots"></div>
+    </div>
+  </div>
+
+  <div id="goFlash" class="go-flash hidden" aria-hidden="true" data-i18n="go">GO!</div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ============ TOUCH CONTROLS ============ -->
+  <div id="touchControls" class="touch-controls hidden">
+    <div id="joystick" class="joystick" aria-label="Move joystick" data-label="MOVE" data-i18n-attr="aria-label:touch.joystickAria;data-label:touch.move">
+      <div id="joystickKnob" class="joystick-knob"></div>
+    </div>
+    <button id="dashBtn" class="dash-btn" type="button" aria-label="Dash" data-i18n-attr="aria-label:touch.dashAria">
+      <span class="dash-cool" id="dashBtnCool"></span>
+      <span class="dash-label" data-i18n="touch.dash">DASH</span>
+    </button>
+  </div>
+
+  <!-- ============ OVERLAYS ============ -->
+  <button id="menuSoundBtn" class="icon-btn floating-sound" type="button" aria-label="Mute sound" title="Mute sound" data-i18n-attr="aria-label:sound.mute;title:sound.mute">
+    <svg class="sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4H4Z" fill="currentColor" stroke="none"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.6a8 8 0 0 1 0 10.8"/></svg>
+    <svg class="sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4H4Z" fill="currentColor" stroke="none"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
+  </button>
+
+  <div id="lostOverlay" class="overlay hidden">
+    <div class="glass lost-card">
+      <div class="eyebrow" data-i18n="lost.eyebrow">CONNECTION LOST</div>
+      <h2 data-i18n="lost.title">You dropped out of the ring.</h2>
+      <p id="lostMsg" data-i18n="lost.msgDefault">Check your connection and jump back in.</p>
+      <button id="lostBackBtn" class="btn btn-primary" type="button" data-i18n="lost.back">BACK TO MENU</button>
+    </div>
+  </div>
+
+  <div id="loadingOverlay" class="overlay hidden">
+    <div class="loading-box">
+      <div class="loader"></div>
+      <p data-i18n="loading.enter">Entering the ring…</p>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
